@@ -3,6 +3,9 @@ import httpx
 from app import keystore
 from app.providers.base import RateLimitError
 
+# Targets the classic HF Inference API, text-generation task only.
+# Chat-tuned models (router.huggingface.co or chat-completions-shaped responses)
+# are not supported — that's a known gap, not an oversight.
 HUGGINGFACE_BASE_URL = "https://api-inference.huggingface.co/models"
 
 
@@ -35,4 +38,18 @@ class HuggingFaceProvider:
             raise RateLimitError("huggingface: rate limit exceeded")
 
         response.raise_for_status()
-        return response.json()[0]["generated_text"]
+        body = response.json()
+
+        if (
+            not isinstance(body, list)
+            or not body
+            or not isinstance(body[0], dict)
+            or "generated_text" not in body[0]
+        ):
+            raise ValueError(
+                f"huggingface: unexpected response shape, expected "
+                f"[{{'generated_text': str}}] (classic text-generation API). "
+                f"Got: {str(body)[:200]}"
+            )
+
+        return body[0]["generated_text"]

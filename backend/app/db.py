@@ -81,4 +81,10 @@ def init_db() -> None:
                 cached       INTEGER NOT NULL DEFAULT 0,
                 error        TEXT
             );
+
+            CREATE TABLE IF NOT EXISTS cache (
+                key        TEXT PRIMARY KEY,
+                response   TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            );
         """)

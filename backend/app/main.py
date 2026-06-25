@@ -1,0 +1,32 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.config import settings
+from app.db import init_db
+from app.logger import log
+
+app = FastAPI(
+    title="Phaos",
+    description="Local-first LLM evaluation studio",
+    version="0.1.0",
+    docs_url="/api/docs",
+    redoc_url=None,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],  # only the local frontend
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.on_event("startup")
+async def startup() -> None:
+    init_db()
+    log.info("phaos started", host=settings.HOST, port=settings.PORT)
+
+
+@app.get("/health", tags=["meta"])
+async def health() -> dict:
+    return {"status": "ok", "version": "0.1.0"}

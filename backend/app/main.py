@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.db import init_db
 from app.logger import log
+from app.routes.providers import router as providers_router
 
 app = FastAPI(
     title="Phaos",
@@ -19,6 +20,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(providers_router)
 
 
 @app.on_event("startup")

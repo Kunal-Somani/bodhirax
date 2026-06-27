@@ -12,7 +12,7 @@ from app.db import get_db
 from app.logger import log
 from app.metrics.registry import run_metrics
 from app.models.run import PromptVersion, TestCase
-from app.providers.base import RateLimitError
+from app.providers.base import Provider, RateLimitError
 from app.providers.factory import get_provider
 
 _CONCURRENCY = {
@@ -68,7 +68,7 @@ def _insert_result(
     stop=stop_after_attempt(3),
     reraise=True,
 )
-async def _complete_with_retry(provider, prompt: str, params: dict) -> str:
+async def _complete_with_retry(provider: Provider, prompt: str, params: dict) -> str:
     return await provider.complete(prompt, params)
 
 
@@ -76,7 +76,7 @@ async def _run_case(
     run_id: int,
     test_case: TestCase,
     template: str,
-    provider,
+    provider: Provider,
     provider_name: str,
     model: str,
     params: dict,
@@ -108,9 +108,7 @@ async def _run_case(
         latency_ms = int((time.monotonic() - start) * 1000)
         error_message = str(exc)
         _insert_result(run_id, test_case.id, None, {}, latency_ms, False, error_message)
-        progress.push(
-            run_id, {"type": "case_error", "test_case_id": test_case.id, "error": error_message}
-        )
+        progress.push(run_id, {"type": "case_error", "test_case_id": test_case.id, "error": error_message})
         log.error("eval case failed", run_id=run_id, test_case_id=test_case.id, error=error_message)
         return None
 
@@ -205,6 +203,7 @@ def enqueue_run(
             (prompt_version_id, dataset_id, provider_name, model, json.dumps(params)),
         )
         run_id = cursor.lastrowid
+        assert run_id is not None
 
     asyncio.create_task(
         run_evaluation(run_id, prompt_version, test_cases, provider_name, model, params, enabled_metrics)

@@ -2,8 +2,6 @@
 # File is created with 0600 permissions (owner read/write only).
 
 import json
-import os
-import stat
 from pathlib import Path
 
 _CONFIG_DIR = Path.home() / ".bodhirax"

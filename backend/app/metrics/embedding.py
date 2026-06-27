@@ -1,9 +1,14 @@
+from typing import TYPE_CHECKING
+
 import numpy as np
 
-_model = None
+if TYPE_CHECKING:
+    from sentence_transformers import SentenceTransformer
+
+_model: "SentenceTransformer | None" = None
 
 
-def _get_model():
+def _get_model() -> "SentenceTransformer":
     global _model
     if _model is None:
         from sentence_transformers import SentenceTransformer

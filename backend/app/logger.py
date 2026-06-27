@@ -1,17 +1,20 @@
 import re
+
 import structlog
+from structlog.typing import EventDict, Processor, WrappedLogger
+
 from app.config import settings
 
 # Patterns that look like API keys — redact before any log output
 _KEY_PATTERNS = [
     re.compile(r"(sk-[A-Za-z0-9]{20,})"),
     re.compile(r"(hf_[A-Za-z0-9]{20,})"),
-    re.compile(r"(gsk_[A-Za-z0-9]{20,})"),   # groq
+    re.compile(r"(gsk_[A-Za-z0-9]{20,})"),  # groq
     re.compile(r"(anthropic-[A-Za-z0-9]{20,})"),
 ]
 
 
-def _redact_keys(_, __, event_dict: dict) -> dict:
+def _redact_keys(_logger: WrappedLogger, _method_name: str, event_dict: EventDict) -> EventDict:
     for key, value in event_dict.items():
         if isinstance(value, str):
             for pattern in _KEY_PATTERNS:
@@ -20,18 +23,20 @@ def _redact_keys(_, __, event_dict: dict) -> dict:
     return event_dict
 
 
+_renderer: Processor
+if settings.ENVIRONMENT == "development":
+    _renderer = structlog.dev.ConsoleRenderer()
+else:
+    _renderer = structlog.processors.JSONRenderer()
+
 structlog.configure(
     processors=[
         structlog.stdlib.add_log_level,
         structlog.processors.TimeStamper(fmt="iso"),
         _redact_keys,
-        structlog.dev.ConsoleRenderer()
-        if settings.ENVIRONMENT == "development"
-        else structlog.processors.JSONRenderer(),
+        _renderer,
     ],
-    wrapper_class=structlog.make_filtering_bound_logger(
-        getattr(__import__("logging"), settings.LOG_LEVEL)
-    ),
+    wrapper_class=structlog.make_filtering_bound_logger(getattr(__import__("logging"), settings.LOG_LEVEL)),
     context_class=dict,
     logger_factory=structlog.PrintLoggerFactory(),
 )

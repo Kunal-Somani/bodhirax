@@ -1,18 +1,20 @@
 import sqlite3
+from collections.abc import Iterator
 from contextlib import contextmanager
+
 from app.config import settings
 
 
 def _connect() -> sqlite3.Connection:
     conn = sqlite3.connect(settings.DATABASE_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")   # concurrent reads during writes
+    conn.execute("PRAGMA journal_mode=WAL")  # concurrent reads during writes
     conn.execute("PRAGMA foreign_keys=ON")
     return conn
 
 
 @contextmanager
-def get_db():
+def get_db() -> Iterator[sqlite3.Connection]:
     conn = _connect()
     try:
         yield conn

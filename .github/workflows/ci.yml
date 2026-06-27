@@ -33,6 +33,9 @@ jobs:
       - name: Type check (mypy)
         run: mypy app/
 
+      - name: Debug sys.path
+        run: python -c "import sys; print('\n'.join(sys.path))"
+
       - name: Run tests
         run: pytest -v
 

@@ -3,7 +3,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.db import init_db
 from app.logger import log
+from app.routes.datasets import router as datasets_router
+from app.routes.prompts import router as prompts_router
 from app.routes.providers import router as providers_router
+from app.routes.runs import router as runs_router
 
 app = FastAPI(
     title="Phaos",
@@ -22,6 +25,9 @@ app.add_middleware(
 )
 
 app.include_router(providers_router)
+app.include_router(prompts_router)
+app.include_router(datasets_router)
+app.include_router(runs_router)
 
 
 @app.on_event("startup")

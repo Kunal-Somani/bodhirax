@@ -146,6 +146,12 @@ export function createTestCase(
   });
 }
 
+export function deleteTestCase(datasetId: number, caseId: number): Promise<void> {
+  return request(`/api/datasets/${datasetId}/cases/${caseId}`, {
+    method: "DELETE",
+  });
+}
+
 export function listRuns(): Promise<RunSummary[]> {
   return request("/api/runs");
 }

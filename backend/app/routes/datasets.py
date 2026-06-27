@@ -75,3 +75,15 @@ async def list_test_cases(dataset_id: int) -> list[dict]:
         case["input_vars"] = json.loads(case.pop("input_vars_json"))
         cases.append(case)
     return cases
+
+
+@router.delete("/{dataset_id}/cases/{case_id}", status_code=204)
+async def delete_test_case(dataset_id: int, case_id: int) -> None:
+    with get_db() as conn:
+        case = conn.execute(
+            "SELECT id FROM test_cases WHERE id = ? AND dataset_id = ?", (case_id, dataset_id)
+        ).fetchone()
+        if case is None:
+            raise HTTPException(status_code=404, detail=f"test case not found: {case_id}")
+
+        conn.execute("DELETE FROM test_cases WHERE id = ?", (case_id,))

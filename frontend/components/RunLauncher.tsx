@@ -51,8 +51,6 @@ export function RunLauncher() {
 
   useEffect(() => {
     if (selectedPromptId === null) {
-      setVersions([]);
-      setSelectedVersionId(null);
       return;
     }
     listPromptVersions(selectedPromptId)
@@ -65,15 +63,13 @@ export function RunLauncher() {
 
   useEffect(() => {
     if (!selectedProvider) {
-      setModels([]);
-      setSelectedModel("");
       return;
     }
-    setModelsError(null);
     listProviderModels(selectedProvider)
       .then((data) => {
         setModels(data);
         setSelectedModel(data[0] ?? "");
+        setModelsError(null);
       })
       .catch((err) => {
         setModels([]);
@@ -81,6 +77,24 @@ export function RunLauncher() {
         setModelsError(err instanceof Error ? err.message : "Failed to load models");
       });
   }, [selectedProvider]);
+
+  function handlePromptChange(value: string) {
+    const promptId = value ? Number(value) : null;
+    setSelectedPromptId(promptId);
+    if (promptId === null) {
+      setVersions([]);
+      setSelectedVersionId(null);
+    }
+  }
+
+  function handleProviderChange(value: string) {
+    setSelectedProvider(value);
+    if (!value) {
+      setModels([]);
+      setSelectedModel("");
+      setModelsError(null);
+    }
+  }
 
   function toggleMetric(metric: string) {
     setEnabledMetrics((prev) =>
@@ -122,7 +136,7 @@ export function RunLauncher() {
         <select
           className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm dark:bg-input/30"
           value={selectedPromptId ?? ""}
-          onChange={(e) => setSelectedPromptId(e.target.value ? Number(e.target.value) : null)}
+          onChange={(e) => handlePromptChange(e.target.value)}
         >
           <option value="">Select a prompt</option>
           {prompts.map((p) => (
@@ -172,7 +186,7 @@ export function RunLauncher() {
         <select
           className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm dark:bg-input/30"
           value={selectedProvider}
-          onChange={(e) => setSelectedProvider(e.target.value)}
+          onChange={(e) => handleProviderChange(e.target.value)}
         >
           <option value="">Select a provider</option>
           {providers.map((p) => (

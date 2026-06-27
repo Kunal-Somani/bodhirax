@@ -47,12 +47,19 @@ export default function PromptsPage() {
   const [createError, setCreateError] = useState<string | null>(null);
 
   useEffect(() => {
-    refreshPrompts();
+    listPrompts()
+      .then((data) => {
+        setPrompts(data);
+        if (data.length > 0) {
+          setSelectedId(data[0].id);
+        }
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load prompts"))
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
     if (selectedId === null) {
-      setVersions([]);
       return;
     }
     listPromptVersions(selectedId)
@@ -61,19 +68,8 @@ export default function PromptsPage() {
   }, [selectedId]);
 
   async function refreshPrompts() {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await listPrompts();
-      setPrompts(data);
-      if (data.length > 0 && selectedId === null) {
-        setSelectedId(data[0].id);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load prompts");
-    } finally {
-      setLoading(false);
-    }
+    const data = await listPrompts();
+    setPrompts(data);
   }
 
   async function handleCreate() {

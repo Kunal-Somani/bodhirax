@@ -39,9 +39,7 @@ async def list_provider_models(name: str) -> list[str]:
 
     provider = get_provider(name)
     if not hasattr(provider, "list_models"):
-        raise HTTPException(
-            status_code=501, detail=f"{name} does not support listing models"
-        )
+        raise HTTPException(status_code=501, detail=f"{name} does not support listing models")
 
     try:
         return await provider.list_models()

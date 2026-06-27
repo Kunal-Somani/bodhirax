@@ -1,5 +1,6 @@
 import asyncio
 import json
+from collections.abc import AsyncIterator
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
@@ -37,9 +38,7 @@ async def create_run(body: CreateRunRequest) -> dict:
             "SELECT id, template FROM prompt_versions WHERE id = ?", (body.prompt_version_id,)
         ).fetchone()
         if version_row is None:
-            raise HTTPException(
-                status_code=404, detail=f"prompt version not found: {body.prompt_version_id}"
-            )
+            raise HTTPException(status_code=404, detail=f"prompt version not found: {body.prompt_version_id}")
 
         case_rows = conn.execute(
             "SELECT id, input_vars_json, expected_output FROM test_cases WHERE dataset_id = ?",
@@ -204,7 +203,7 @@ async def stream_run(run_id: int) -> StreamingResponse:
     if run is None:
         raise HTTPException(status_code=404, detail=f"run not found: {run_id}")
 
-    async def event_generator():
+    async def event_generator() -> AsyncIterator[str]:
         sent = 0
         while True:
             events = progress.get_events(run_id)

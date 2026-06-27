@@ -47,12 +47,19 @@ export default function DatasetsPage() {
   const [createError, setCreateError] = useState<string | null>(null);
 
   useEffect(() => {
-    refreshDatasets();
+    listDatasets()
+      .then((data) => {
+        setDatasets(data);
+        if (data.length > 0) {
+          setSelectedId(data[0].id);
+        }
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load datasets"))
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
     if (selectedId === null) {
-      setTestCases([]);
       return;
     }
     listTestCases(selectedId)
@@ -61,19 +68,8 @@ export default function DatasetsPage() {
   }, [selectedId]);
 
   async function refreshDatasets() {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await listDatasets();
-      setDatasets(data);
-      if (data.length > 0 && selectedId === null) {
-        setSelectedId(data[0].id);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load datasets");
-    } finally {
-      setLoading(false);
-    }
+    const data = await listDatasets();
+    setDatasets(data);
   }
 
   async function handleCreate() {

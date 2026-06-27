@@ -8,7 +8,7 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    HOST: str = "127.0.0.1"   # local-first: never expose to network by default
+    HOST: str = "127.0.0.1"  # local-first: never expose to network by default
     PORT: int = 8000
     DATABASE_PATH: str = "bodhirax.db"
     LOG_LEVEL: str = "INFO"

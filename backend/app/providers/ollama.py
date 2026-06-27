@@ -24,9 +24,7 @@ class OllamaProvider:
                     json={"model": model, "prompt": prompt, "stream": False, **params},
                 )
             except httpx.ConnectError as exc:
-                raise ConnectionError(
-                    _CONNECTION_ERROR_MESSAGE.format(url=self.base_url)
-                ) from exc
+                raise ConnectionError(_CONNECTION_ERROR_MESSAGE.format(url=self.base_url)) from exc
 
         response.raise_for_status()
         return response.json()["response"]
@@ -36,9 +34,7 @@ class OllamaProvider:
             try:
                 response = await client.get("/api/tags")
             except httpx.ConnectError as exc:
-                raise ConnectionError(
-                    _CONNECTION_ERROR_MESSAGE.format(url=self.base_url)
-                ) from exc
+                raise ConnectionError(_CONNECTION_ERROR_MESSAGE.format(url=self.base_url)) from exc
 
         response.raise_for_status()
         return [model["name"] for model in response.json()["models"]]

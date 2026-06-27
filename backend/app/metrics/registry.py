@@ -1,5 +1,5 @@
 import inspect
-from typing import Callable
+from collections.abc import Callable
 
 from app.metrics.embedding import embedding
 from app.metrics.exact import exact

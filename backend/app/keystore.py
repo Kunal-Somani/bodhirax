@@ -6,7 +6,7 @@ import os
 import stat
 from pathlib import Path
 
-_CONFIG_DIR = Path.home() / ".phaos"
+_CONFIG_DIR = Path.home() / ".bodhirax"
 _CONFIG_FILE = _CONFIG_DIR / "config.json"
 
 

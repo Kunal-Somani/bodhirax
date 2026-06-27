@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Phaos",
+  title: "bodhirax",
   description: "Local-first LLM evaluation studio",
 };
 

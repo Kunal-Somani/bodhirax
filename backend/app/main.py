@@ -9,7 +9,7 @@ from app.routes.providers import router as providers_router
 from app.routes.runs import router as runs_router
 
 app = FastAPI(
-    title="Phaos",
+    title="bodhirax",
     description="Local-first LLM evaluation studio",
     version="0.1.0",
     docs_url="/api/docs",
@@ -33,7 +33,7 @@ app.include_router(runs_router)
 @app.on_event("startup")
 async def startup() -> None:
     init_db()
-    log.info("phaos started", host=settings.HOST, port=settings.PORT)
+    log.info("bodhirax started", host=settings.HOST, port=settings.PORT)
 
 
 @app.get("/health", tags=["meta"])

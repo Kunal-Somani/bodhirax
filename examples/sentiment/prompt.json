@@ -1,0 +1,5 @@
+{
+  "name": "sentiment-classifier",
+  "template": "Classify the sentiment of the following text as exactly one word: positive, negative, or neutral.\n\nText: {{text}}\n\nSentiment:",
+  "variables": ["text"]
+}

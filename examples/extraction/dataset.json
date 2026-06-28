@@ -1,0 +1,17 @@
+{
+  "name": "extraction-examples",
+  "metric_hint": "fuzzy",
+  "note": "Exact match works if the prompt's output format is followed precisely; fuzzy is more forgiving of formatting drift.",
+  "cases": [
+    {"input_vars": {"text": "Invoice for Maria Gomez, dated 2024-03-14, total amount due is $245.00."}, "expected_output": "name: Maria Gomez\ndate: 2024-03-14\namount: $245.00"},
+    {"input_vars": {"text": "Bill to: James Carter. Issued on 2024-05-02. Amount: $89.50."}, "expected_output": "name: James Carter\ndate: 2024-05-02\namount: $89.50"},
+    {"input_vars": {"text": "Receipt - customer Priya Singh, transaction date 2024-01-22, charged $1,200.00."}, "expected_output": "name: Priya Singh\ndate: 2024-01-22\namount: $1,200.00"},
+    {"input_vars": {"text": "Order confirmation for Liam O'Connor placed 2024-07-09, total $59.99."}, "expected_output": "name: Liam O'Connor\ndate: 2024-07-09\namount: $59.99"},
+    {"input_vars": {"text": "Statement for Wei Zhang covering 2024-02-28, balance owed $410.75."}, "expected_output": "name: Wei Zhang\ndate: 2024-02-28\namount: $410.75"},
+    {"input_vars": {"text": "Customer: Fatima Al-Sayed. Date of purchase: 2024-06-18. Total: $32.00."}, "expected_output": "name: Fatima Al-Sayed\ndate: 2024-06-18\namount: $32.00"},
+    {"input_vars": {"text": "Invoice #4471 issued to David Kim on 2024-04-11 for $675.20."}, "expected_output": "name: David Kim\ndate: 2024-04-11\namount: $675.20"},
+    {"input_vars": {"text": "Payment received from Anna Kowalski dated 2024-09-30, amount $150.00."}, "expected_output": "name: Anna Kowalski\ndate: 2024-09-30\namount: $150.00"},
+    {"input_vars": {"text": "Order for Carlos Mendes on 2024-08-05, grand total $98.40."}, "expected_output": "name: Carlos Mendes\ndate: 2024-08-05\namount: $98.40"},
+    {"input_vars": {"text": "Billing record: Sophie Laurent, 2024-10-17, due $520.00."}, "expected_output": "name: Sophie Laurent\ndate: 2024-10-17\namount: $520.00"}
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "name": "summarization-examples",
+  "metric_hint": "embedding",
+  "note": "Expected outputs are reference summaries, not exact strings. Use the embedding or fuzzy metric here, not exact.",
+  "cases": [
+    {
+      "input_vars": {"text": "The city council voted on Tuesday to approve a new bike lane network spanning twelve miles across downtown. Construction is expected to begin in the spring and finish before the end of next year. Supporters say the project will reduce traffic congestion, while some local business owners worry about lost parking spots."},
+      "expected_output": "The city council approved a 12-mile downtown bike lane project starting next spring, praised for easing traffic but criticized by businesses over lost parking."
+    },
+    {
+      "input_vars": {"text": "Researchers at a university lab announced they have developed a new battery material that charges twice as fast as current lithium-ion cells while lasting just as long. The material uses a modified silicon structure and could be ready for commercial use within five years, according to the team."},
+      "expected_output": "A university lab created a silicon-based battery material that charges twice as fast as lithium-ion cells, with commercial use possible within five years."
+    },
+    {
+      "input_vars": {"text": "A small coastal town has seen a sharp rise in tourism after a viral video showcased its hidden beaches. Local officials say hotel bookings have tripled compared to last year, but residents are concerned about strained infrastructure and rising rents."},
+      "expected_output": "A viral video tripled tourism to a coastal town, boosting hotel bookings but raising resident concerns about infrastructure and rent increases."
+    },
+    {
+      "input_vars": {"text": "The national weather service issued a warning for heavy snowfall across the northern region, predicting up to two feet of accumulation over the next three days. Schools in several counties have already announced closures, and residents are being urged to stock up on supplies."},
+      "expected_output": "A heavy snowfall warning predicts up to two feet of snow over three days, prompting school closures and advice to stock up on supplies."
+    },
+    {
+      "input_vars": {"text": "A mid-sized software company announced layoffs affecting roughly eight percent of its workforce, citing slower growth and the need to focus spending on its core products. The CEO said the decision was difficult but necessary to keep the company financially healthy long term."},
+      "expected_output": "The company is laying off about 8% of staff to refocus spending on core products amid slower growth, according to its CEO."
+    },
+    {
+      "input_vars": {"text": "Scientists tracking a migratory bird species found that changing wind patterns have shifted its annual route by nearly two hundred miles. The shift has led the birds to arrive at breeding grounds earlier than usual, which researchers say could affect food availability for their chicks."},
+      "expected_output": "Changing wind patterns shifted a migratory bird's route by 200 miles, causing earlier breeding ground arrivals that may affect chick food supply."
+    },
+    {
+      "input_vars": {"text": "A local hospital opened a new wing dedicated to pediatric care, adding forty beds and several specialized treatment rooms. The expansion was funded mostly through community donations and is expected to reduce wait times for child patients significantly."},
+      "expected_output": "A hospital's new pediatric wing adds 40 beds and specialized rooms, funded by donations, aiming to cut wait times for child patients."
+    },
+    {
+      "input_vars": {"text": "A popular streaming service raised its subscription price for the second time in two years, citing rising content production costs. The company said it will continue investing heavily in original shows despite the increase, and offered a discounted tier with ads as an alternative."},
+      "expected_output": "The streaming service raised prices again due to production costs but introduced a cheaper ad-supported tier as an alternative."
+    },
+    {
+      "input_vars": {"text": "An urban farming initiative converted three vacant lots into community gardens over the past year, providing fresh produce to nearby food banks. Volunteers say the program has also brought neighbors together and reduced illegal dumping in the area."},
+      "expected_output": "An urban farming program turned three vacant lots into community gardens, supplying food banks and reducing illegal dumping."
+    },
+    {
+      "input_vars": {"text": "A new study found that employees who took short walking breaks every hour reported higher focus and lower stress than those who remained seated all day. Researchers recommend that companies build brief movement breaks into the workday to improve both health and productivity."},
+      "expected_output": "A study found hourly walking breaks improved employee focus and lowered stress, leading researchers to recommend built-in movement breaks at work."
+    }
+  ]
+}

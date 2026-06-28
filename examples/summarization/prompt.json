@@ -1,0 +1,5 @@
+{
+  "name": "article-summarizer",
+  "template": "Summarize the following text in one or two sentences, keeping only the most important information.\n\nText: {{text}}\n\nSummary:",
+  "variables": ["text"]
+}

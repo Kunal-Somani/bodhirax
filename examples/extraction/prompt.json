@@ -1,0 +1,5 @@
+{
+  "name": "invoice-field-extractor",
+  "template": "Extract the customer name, date, and amount from the text below. Respond with exactly this format and nothing else:\nname: <name>\ndate: <YYYY-MM-DD>\namount: <amount>\n\nText: {{text}}",
+  "variables": ["text"]
+}

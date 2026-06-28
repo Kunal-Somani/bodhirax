@@ -26,6 +26,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { DatasetTable } from "@/components/DatasetTable";
+import { LoadExampleButtons } from "@/components/LoadExampleButtons";
 import {
   createDataset,
   listDatasets,
@@ -131,7 +132,18 @@ export default function DatasetsPage() {
             {loading ? (
               <p className="text-sm text-muted-foreground">Loading...</p>
             ) : datasets.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No datasets yet.</p>
+              <div className="flex flex-col gap-4">
+                <p className="text-sm text-muted-foreground">No datasets yet.</p>
+                <LoadExampleButtons
+                  onLoaded={async () => {
+                    const data = await listDatasets();
+                    setDatasets(data);
+                    if (data.length > 0) {
+                      setSelectedId(data[0].id);
+                    }
+                  }}
+                />
+              </div>
             ) : (
               <Table>
                 <TableHeader>

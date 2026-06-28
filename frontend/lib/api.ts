@@ -201,3 +201,17 @@ export function setProviderKey(name: string, key: string): Promise<{ name: strin
 export function listProviderModels(name: string): Promise<string[]> {
   return request(`/api/providers/${name}/models`);
 }
+
+export function listExamples(): Promise<string[]> {
+  return request("/api/examples");
+}
+
+export function loadExample(name: string): Promise<{
+  prompt_id: number;
+  prompt_version_id: number;
+  dataset_id: number;
+}> {
+  return request(`/api/examples/${name}/load`, {
+    method: "POST",
+  });
+}

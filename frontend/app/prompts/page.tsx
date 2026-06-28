@@ -25,6 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { LoadExampleButtons } from "@/components/LoadExampleButtons";
 import { PromptEditor } from "@/components/PromptEditor";
 import {
   createPrompt,
@@ -131,7 +132,18 @@ export default function PromptsPage() {
             {loading ? (
               <p className="text-sm text-muted-foreground">Loading...</p>
             ) : prompts.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No prompts yet.</p>
+              <div className="flex flex-col gap-4">
+                <p className="text-sm text-muted-foreground">No prompts yet.</p>
+                <LoadExampleButtons
+                  onLoaded={async () => {
+                    const data = await listPrompts();
+                    setPrompts(data);
+                    if (data.length > 0) {
+                      setSelectedId(data[0].id);
+                    }
+                  }}
+                />
+              </div>
             ) : (
               <Table>
                 <TableHeader>
@@ -165,6 +177,7 @@ export default function PromptsPage() {
           <CardContent>
             {selectedPrompt ? (
               <PromptEditor
+                key={`${selectedPrompt.id}-${versions[0]?.id ?? "none"}`}
                 prompt={selectedPrompt}
                 versions={versions}
                 onVersionCreated={(v) => setVersions((prev) => [v, ...prev])}

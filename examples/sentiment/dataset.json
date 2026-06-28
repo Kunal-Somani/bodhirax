@@ -1,0 +1,24 @@
+{
+  "name": "sentiment-examples",
+  "metric_hint": "exact",
+  "cases": [
+    {"input_vars": {"text": "This is the best purchase I've made all year."}, "expected_output": "positive"},
+    {"input_vars": {"text": "Absolutely terrible service, I want a refund."}, "expected_output": "negative"},
+    {"input_vars": {"text": "The package arrived on the date listed."}, "expected_output": "neutral"},
+    {"input_vars": {"text": "I love how fast and reliable this app is."}, "expected_output": "positive"},
+    {"input_vars": {"text": "Worst customer support I've ever dealt with."}, "expected_output": "negative"},
+    {"input_vars": {"text": "The meeting is scheduled for 3pm tomorrow."}, "expected_output": "neutral"},
+    {"input_vars": {"text": "Such a delightful experience from start to finish."}, "expected_output": "positive"},
+    {"input_vars": {"text": "The food was cold and the staff was rude."}, "expected_output": "negative"},
+    {"input_vars": {"text": "The report contains twelve pages and three charts."}, "expected_output": "neutral"},
+    {"input_vars": {"text": "I can't stop recommending this product to my friends."}, "expected_output": "positive"},
+    {"input_vars": {"text": "This update broke every feature I rely on."}, "expected_output": "negative"},
+    {"input_vars": {"text": "The store opens at nine and closes at six."}, "expected_output": "neutral"},
+    {"input_vars": {"text": "Five stars, exceeded every expectation I had."}, "expected_output": "positive"},
+    {"input_vars": {"text": "I regret ever signing up for this subscription."}, "expected_output": "negative"},
+    {"input_vars": {"text": "The invoice was sent to the address on file."}, "expected_output": "neutral"},
+    {"input_vars": {"text": "Wonderful team, they went above and beyond for us."}, "expected_output": "positive"},
+    {"input_vars": {"text": "The flight was delayed twice and then cancelled outright."}, "expected_output": "negative"},
+    {"input_vars": {"text": "The form requires a name, date, and signature."}, "expected_output": "neutral"}
+  ]
+}

@@ -1,3 +1,6 @@
+from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -10,12 +13,21 @@ from app.routes.prompts import router as prompts_router
 from app.routes.providers import router as providers_router
 from app.routes.runs import router as runs_router
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    init_db()
+    log.info("bodhirax started", host=settings.HOST, port=settings.PORT)
+    yield
+
+
 app = FastAPI(
     title="bodhirax",
     description="Local-first LLM evaluation studio",
     version="0.1.0",
     docs_url="/api/docs",
     redoc_url=None,
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -31,12 +43,6 @@ app.include_router(prompts_router)
 app.include_router(datasets_router)
 app.include_router(examples_router)
 app.include_router(runs_router)
-
-
-@app.on_event("startup")
-async def startup() -> None:
-    init_db()
-    log.info("bodhirax started", host=settings.HOST, port=settings.PORT)
 
 
 @app.get("/health", tags=["meta"])

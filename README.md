@@ -2,6 +2,8 @@
 
 A local-first studio for testing and comparing LLM prompts — free, runs on your machine.
 
+![demo](docs/demo.gif)
+
 ## Why
 
 You change a prompt or swap a model and behavior shifts. The usual way to check is running it a few times and eyeballing the output. bodhirax makes "did this get better or worse?" a repeatable, visual answer, without sending your prompts or API keys to anyone.

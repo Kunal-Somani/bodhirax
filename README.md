@@ -74,7 +74,9 @@ Full methodology and the LLM-judge bias notes: [docs/metrics.md](docs/metrics.md
 
 ## Providers
 
-Ollama (free, local), OpenAI, Anthropic, Groq, Hugging Face. Keys are stored locally and never logged or returned by the API.
+Ollama (free, local), OpenAI, Anthropic, Groq. Keys are stored locally and never logged or returned by the API.
+
+Hugging Face (experimental — classic Inference API; verify model availability)
 
 Setup for each: [docs/providers.md](docs/providers.md).
 

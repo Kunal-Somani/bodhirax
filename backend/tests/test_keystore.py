@@ -1,3 +1,4 @@
+import platform
 import stat
 from pathlib import Path
 
@@ -50,12 +51,14 @@ def test_list_providers_empty_when_nothing_configured(temp_keystore: Path) -> No
     assert keystore.list_providers() == []
 
 
+@pytest.mark.skipif(platform.system() == "Windows", reason="chmod is a no-op on Windows")
 def test_config_dir_has_owner_only_permissions(temp_keystore: Path) -> None:
     keystore.set_key("openai", "sk-test-123")
     mode = stat.S_IMODE(temp_keystore.stat().st_mode)
     assert mode == 0o700
 
 
+@pytest.mark.skipif(platform.system() == "Windows", reason="chmod is a no-op on Windows")
 def test_config_file_has_owner_only_permissions(temp_keystore: Path) -> None:
     keystore.set_key("openai", "sk-test-123")
     config_file = temp_keystore / "config.json"

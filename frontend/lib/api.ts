@@ -202,6 +202,18 @@ export function listProviderModels(name: string): Promise<string[]> {
   return request(`/api/providers/${name}/models`);
 }
 
+export function deleteProviderKey(name: string): Promise<{ name: string; configured: boolean }> {
+  return request(`/api/providers/${name}/key`, {
+    method: "DELETE",
+  });
+}
+
+export function testProvider(name: string): Promise<{ ok: boolean; latency_ms: number | null; error: string | null }> {
+  return request(`/api/providers/${name}/test`, {
+    method: "POST",
+  });
+}
+
 export function listExamples(): Promise<string[]> {
   return request("/api/examples");
 }

@@ -10,6 +10,7 @@ const links = [
   { href: "/datasets", label: "Datasets" },
   { href: "/runs/new", label: "New Run" },
   { href: "/runs/compare", label: "Compare" },
+  { href: "/settings", label: "Settings" },
 ];
 
 export function NavBar() {

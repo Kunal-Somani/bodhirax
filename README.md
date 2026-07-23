@@ -20,33 +20,42 @@ You change a prompt or swap a model and behavior shifts. The usual way to check 
 
 ## Quickstart
 
-Needs Python 3.12+, Node 22+, and [Ollama](https://ollama.com) if you want the zero-key path (any of OpenAI/Anthropic/Groq/Hugging Face also works — see [docs/providers.md](docs/providers.md)).
+**Linux / macOS**
 
 ```bash
-git clone https://github.com/Kunal-Somani/bodhirax.git
-cd bodhirax
-
-# backend
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
+git clone https://github.com/Kunal-Somani/bodhirax
+cd bodhirax/backend
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --port 8000 &
-cd ..
-
-# frontend
-cd frontend
-npm install
-npm run dev
+uvicorn app.main:app
 ```
 
-Open `http://localhost:3000/prompts`, click **Load example** under sentiment, extraction, or summarization — that creates a real prompt, a real dataset, and test cases for you. Go to `/runs/new`, pick the prompt, the dataset it just loaded, the `ollama` provider, and whatever model you've pulled (`ollama pull llama3` if you haven't pulled one yet). Start the run and watch it complete on `/runs/[id]`.
+In a second terminal:
 
-To use a paid provider instead of Ollama, set a key once via the API:
-`curl -X POST localhost:8000/api/providers/openai/key -d '{"key":"sk-..."}'`
-(swap `openai` for `anthropic`/`groq`/`huggingface`). See [docs/providers.md](docs/providers.md) for details. There's no Settings UI for this yet — the API call is the only way in.
+```bash
+cd bodhirax/frontend
+npm install && npm run dev
+```
 
-That whole loop — clone to a finished run — takes under five minutes with no API key at all.
+Open `http://localhost:3000`
+
+**Windows (WSL)**
+
+Same as Linux / macOS — run inside a WSL terminal.
+
+**Docker**
+
+```bash
+git clone https://github.com/Kunal-Somani/bodhirax
+cd bodhirax
+docker compose up
+```
+
+With local Ollama models: `docker compose --profile ollama up`
+
+Open `http://localhost:3000`
+
+Verified: Linux. macOS expected to work. Windows via WSL or Docker.
 
 ## Architecture
 

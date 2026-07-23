@@ -1,3 +1,5 @@
+import time
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
@@ -30,6 +32,32 @@ async def set_provider_key(name: str, body: SetKeyRequest) -> dict:
         raise HTTPException(status_code=404, detail=f"unknown provider: {name}")
     keystore.set_key(name, body.key)
     return {"name": name, "configured": True}
+
+
+@router.delete("/{name}/key")
+async def delete_provider_key(name: str) -> dict:
+    if name not in list_provider_names():
+        raise HTTPException(status_code=404, detail=f"unknown provider: {name}")
+    keystore.delete_key(name)
+    return {"name": name, "configured": False}
+
+
+@router.post("/{name}/test")
+async def test_provider(name: str) -> dict:
+    if name not in list_provider_names():
+        raise HTTPException(status_code=404, detail=f"unknown provider: {name}")
+
+    if provider_needs_key(name) and not keystore.get_key(name):
+        return {"ok": False, "latency_ms": None, "error": "not configured"}
+
+    try:
+        provider = get_provider(name)
+        start = time.monotonic()
+        await provider.complete("Say OK", {"max_tokens": 5})
+        latency_ms = int((time.monotonic() - start) * 1000)
+        return {"ok": True, "latency_ms": latency_ms, "error": None}
+    except Exception as exc:
+        return {"ok": False, "latency_ms": None, "error": str(exc)}
 
 
 @router.get("/{name}/models")

@@ -18,6 +18,20 @@ import { getRun, listTestCases, type Run, type TestCase } from "@/lib/api";
 const POLL_INTERVAL_MS = 2000;
 const ACTIVE_STATUSES = new Set(["pending", "running"]);
 
+function describeRunError(message: string): string {
+  const lower = message.toLowerCase();
+  if (lower.includes("connection refused") || lower.includes("ollama")) {
+    return "Ollama is not running. Start it with: ollama serve — then pull a model with: ollama pull <model>";
+  }
+  if (lower.includes("401") || lower.includes("unauthorized") || lower.includes("permissionerror")) {
+    return "API key rejected. Check your key at /settings";
+  }
+  if (lower.includes("429") || lower.includes("ratelimiterror")) {
+    return "Rate limit hit. Wait a moment and retry, or switch to a different provider.";
+  }
+  return message;
+}
+
 export default function RunDetailPage() {
   const params = useParams<{ id: string }>();
   const runId = Number(params.id);
@@ -93,6 +107,12 @@ export default function RunDetailPage() {
       <h1 className="text-2xl font-semibold">Run #{runId}</h1>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
+
+      {run && (run.status === "failed" || run.error !== null) && (
+        <div className="rounded-lg bg-destructive p-4 text-white">
+          {describeRunError(run.error ?? "Run failed.")}
+        </div>
+      )}
 
       {run && (
         <>

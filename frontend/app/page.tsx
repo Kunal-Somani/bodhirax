@@ -12,8 +12,16 @@ import {
   YAxis,
 } from "recharts";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { listRuns, type RunSummary } from "@/lib/api";
+import {
+  listDatasets,
+  listPrompts,
+  listProviders,
+  listRuns,
+  loadExample,
+  type RunSummary,
+} from "@/lib/api";
 
 const REGRESSION_DROP_THRESHOLD = 0.05;
 
@@ -28,6 +36,12 @@ export default function Home() {
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [metricName, setMetricName] = useState<string | null>(null);
+
+  const [hasConfiguredProvider, setHasConfiguredProvider] = useState(false);
+  const [hasPrompt, setHasPrompt] = useState(false);
+  const [hasDataset, setHasDataset] = useState(false);
+  const [loadingExample, setLoadingExample] = useState(false);
+  const [exampleError, setExampleError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,6 +61,48 @@ export default function Home() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    listProviders()
+      .then((data) => {
+        if (!cancelled) setHasConfiguredProvider(data.some((p) => p.configured));
+      })
+      .catch(() => {
+        if (!cancelled) setHasConfiguredProvider(false);
+      });
+    listPrompts()
+      .then((data) => {
+        if (!cancelled) setHasPrompt(data.length > 0);
+      })
+      .catch(() => {
+        if (!cancelled) setHasPrompt(false);
+      });
+    listDatasets()
+      .then((data) => {
+        if (!cancelled) setHasDataset(data.length > 0);
+      })
+      .catch(() => {
+        if (!cancelled) setHasDataset(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function handleLoadExample() {
+    setLoadingExample(true);
+    setExampleError(null);
+    try {
+      await loadExample("sentiment");
+      setHasPrompt(true);
+      setHasDataset(true);
+    } catch (err) {
+      setExampleError(err instanceof Error ? err.message : "Failed to load example data");
+    } finally {
+      setLoadingExample(false);
+    }
+  }
 
   const availableMetrics = useMemo(() => {
     const names = new Set<string>();
@@ -95,107 +151,135 @@ export default function Home() {
 
       {error && <p className="text-sm text-destructive">{error}</p>}
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Metric trend</CardTitle>
-          {availableMetrics.length > 1 && (
-            <select
-              className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm dark:bg-input/30"
-              value={metricName ?? ""}
-              onChange={(e) => setMetricName(e.target.value)}
-            >
-              {availableMetrics.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          )}
-        </CardHeader>
-        <CardContent>
-          {chartData.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No completed runs yet.</p>
-          ) : (
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.1} />
-                  <XAxis dataKey="label" stroke="currentColor" fontSize={12} />
-                  <YAxis stroke="currentColor" fontSize={12} />
-                  <Tooltip
-                    contentStyle={{ background: "var(--card)", border: "1px solid var(--border)" }}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="value"
-                    stroke="var(--primary)"
-                    strokeWidth={2}
-                    dot={(props: { cx?: number; cy?: number; payload?: { id: number } }) => {
-                      const { cx, cy, payload } = props;
-                      if (cx === undefined || cy === undefined || !payload) return <></>;
-                      const isDrop = drops.has(payload.id);
-                      return (
-                        <circle
-                          key={payload.id}
-                          cx={cx}
-                          cy={cy}
-                          r={isDrop ? 5 : 3}
-                          fill={isDrop ? "var(--destructive)" : "var(--primary)"}
-                        />
-                      );
-                    }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
+      {runs.length === 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Get started</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <OnboardingStep done={hasConfiguredProvider} href="/settings" label="Connect a provider" />
+              <OnboardingStep done={hasPrompt} href="/prompts" label="Create a prompt" />
+              <OnboardingStep done={hasDataset} href="/datasets" label="Create a dataset" />
             </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent runs</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2">
-          {runs.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No runs yet.</p>
-          ) : (
-            runs.slice(0, 10).map((run) => {
-              const headline = pickHeadlineMetric(run);
-              return (
-                <Link
-                  key={run.id}
-                  href={`/runs/${run.id}`}
-                  className="flex items-center justify-between rounded-lg border border-border px-3 py-2 hover:bg-muted/50"
+            <div className="flex flex-col gap-2">
+              <Button onClick={handleLoadExample} disabled={loadingExample} className="self-start">
+                {loadingExample ? "Loading..." : "Load example data"}
+              </Button>
+              {exampleError && <p className="text-sm text-destructive">{exampleError}</p>}
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle>Metric trend</CardTitle>
+              {availableMetrics.length > 1 && (
+                <select
+                  className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm dark:bg-input/30"
+                  value={metricName ?? ""}
+                  onChange={(e) => setMetricName(e.target.value)}
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-medium">#{run.id}</span>
-                    <span className="text-sm text-muted-foreground">
-                      {run.provider}/{run.model}
-                    </span>
-                    <Badge
-                      variant={
-                        run.status === "completed"
-                          ? "default"
-                          : run.status === "failed"
-                          ? "destructive"
-                          : "secondary"
-                      }
-                    >
-                      {run.status}
-                    </Badge>
-                  </div>
-                  {headline && (
-                    <span className="text-sm text-muted-foreground">
-                      {headline.name}: {headline.value.toFixed(3)}
-                    </span>
-                  )}
-                </Link>
-              );
-            })
-          )}
-        </CardContent>
-      </Card>
+                  {availableMetrics.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </CardHeader>
+            <CardContent>
+              {chartData.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No completed runs yet.</p>
+              ) : (
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={chartData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.1} />
+                      <XAxis dataKey="label" stroke="currentColor" fontSize={12} />
+                      <YAxis stroke="currentColor" fontSize={12} />
+                      <Tooltip
+                        contentStyle={{ background: "var(--card)", border: "1px solid var(--border)" }}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="value"
+                        stroke="var(--primary)"
+                        strokeWidth={2}
+                        dot={(props: { cx?: number; cy?: number; payload?: { id: number } }) => {
+                          const { cx, cy, payload } = props;
+                          if (cx === undefined || cy === undefined || !payload) return <></>;
+                          const isDrop = drops.has(payload.id);
+                          return (
+                            <circle
+                              key={payload.id}
+                              cx={cx}
+                              cy={cy}
+                              r={isDrop ? 5 : 3}
+                              fill={isDrop ? "var(--destructive)" : "var(--primary)"}
+                            />
+                          );
+                        }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Recent runs</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2">
+              {runs.slice(0, 10).map((run) => {
+                const headline = pickHeadlineMetric(run);
+                return (
+                  <Link
+                    key={run.id}
+                    href={`/runs/${run.id}`}
+                    className="flex items-center justify-between rounded-lg border border-border px-3 py-2 hover:bg-muted/50"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-medium">#{run.id}</span>
+                      <span className="text-sm text-muted-foreground">
+                        {run.provider}/{run.model}
+                      </span>
+                      <Badge
+                        variant={
+                          run.status === "completed"
+                            ? "default"
+                            : run.status === "failed"
+                            ? "destructive"
+                            : "secondary"
+                        }
+                      >
+                        {run.status}
+                      </Badge>
+                    </div>
+                    {headline && (
+                      <span className="text-sm text-muted-foreground">
+                        {headline.name}: {headline.value.toFixed(3)}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </CardContent>
+          </Card>
+        </>
+      )}
     </div>
+  );
+}
+
+function OnboardingStep({ done, href, label }: { done: boolean; href: string; label: string }) {
+  return (
+    <Link href={href} className="flex items-center gap-2 text-sm hover:text-foreground">
+      <span className={done ? "text-green-500" : "text-muted-foreground"}>{done ? "✓" : "○"}</span>
+      <span className={done ? "text-muted-foreground line-through" : ""}>{label}</span>
+    </Link>
   );
 }

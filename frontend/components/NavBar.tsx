@@ -17,8 +17,10 @@ export function NavBar() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex items-center justify-between border-b border-border px-6 py-3">
-      <span className="text-sm font-semibold">bodhirax</span>
+    <nav className="flex items-center justify-between border-b border-border bg-background/95 px-6 py-3 backdrop-blur-sm">
+      <span className="border-l-2 border-primary pl-2 text-sm font-semibold text-primary">
+        bodhirax
+      </span>
       <div className="flex items-center gap-4">
         {links.map((link) => (
           <Link
